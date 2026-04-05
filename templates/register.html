@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register — Secure Transfer{% endblock %}
+{% block body %}
+<section class="hero">
+  <h2>Create account</h2>
+  <p>Pick a username and password for this app. Each uploaded file uses a separate encryption password you choose at upload. You need an account to download shared files.</p>
+</section>
+<div class="card">
+  <form method="post" autocomplete="off">
+    {% if next %}
+    <input type="hidden" name="next" value="{{ next }}" />
+    {% endif %}
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required minlength="2" maxlength="32" />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required minlength="4" />
+
+    <button type="submit" class="btn btn-primary">Register</button>
+    {% if next %}
+    <a href="{{ url_for('login', next=next) }}" class="muted" style="margin-left:1rem">Already have an account?</a>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="muted" style="margin-left:1rem">Already have an account?</a>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

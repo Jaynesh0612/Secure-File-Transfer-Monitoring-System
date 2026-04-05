@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Upload — Secure Transfer{% endblock %}
+{% block body %}
+<section class="hero">
+  <h2>Upload a file</h2>
+  <p>Files are <strong>encrypted in your browser</strong> before they leave your device. The server only stores protected data; share the encryption password with the receiver separately from the link.</p>
+</section>
+<div class="card">
+  <p class="note-cap">Maximum size for this server: <strong>{{ max_upload_mb }} MB</strong> (configurable via <code class="inline-code">MAX_UPLOAD_MB</code>).</p>
+  <form id="upload_form" method="post" enctype="multipart/form-data">
+    <label for="file">File</label>
+    <input id="file" name="file" type="file" required />
+
+    <label for="enc_password">Encryption password</label>
+    <input id="enc_password" name="enc_password" type="password" minlength="4" autocomplete="off" placeholder="At least 4 characters — never sent to the server" required />
+
+    <button type="submit" class="btn btn-primary" id="submit_btn">Upload securely</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+  </form>
+</div>
+<script src="{{ url_for('static', filename='client_crypto.js') }}"></script>
+<script>
+  (function () {
+    var form = document.getElementById("upload_form");
+    var fileEl = document.getElementById("file");
+    var pw = document.getElementById("enc_password");
+    var uploadUrl = {{ url_for("upload") | tojson }};
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!fileEl.files.length) return;
+      if (pw.value.length < 4) {
+        alert("Use a password with at least 4 characters.");
+        return;
+      }
+      var orig = fileEl.files[0];
+      var btn = document.getElementById("submit_btn");
+      btn.disabled = true;
+      orig.arrayBuffer().then(function (plain) {
+        return window.SFTClient.encrypt(plain, pw.value);
+      }).then(function (encBuf) {
+        var fd = new FormData();
+        fd.append("file", new Blob([encBuf]), orig.name);
+        fd.append("client_encrypted", "1");
+        return fetch(uploadUrl, {
+          method: "POST",
+          body: fd,
+          credentials: "same-origin",
+          redirect: "follow",
+        });
+      }).then(function (r) {
+        if (r.ok || r.redirected) {
+          window.location.href = r.url || uploadUrl;
+        } else {
+          alert("Upload failed (" + r.status + "). Try again.");
+          btn.disabled = false;
+        }
+      }).catch(function (err) {
+        alert(err && err.message ? err.message : "Encryption or upload failed.");
+        btn.disabled = false;
+      });
+    });
+  })();
+</script>
+{% endblock %}

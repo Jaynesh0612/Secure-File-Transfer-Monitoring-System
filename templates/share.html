@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Share link — Secure Transfer{% endblock %}
+{% block body %}
+<section class="hero">
+  <h2>Share this link</h2>
+  <p>Recipients sign in first, then enter the encryption password you chose at upload (share the password outside this link).</p>
+</section>
+<div class="card">
+  <label>Link</label>
+  <input id="share-url" type="text" readonly value="{{ share_url }}" class="mono" style="margin-bottom:0.75rem" />
+  <button type="button" class="btn btn-primary" id="copy-btn">Copy link</button>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Back to dashboard</a>
+</div>
+<script>
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    var el = document.getElementById("share-url");
+    el.select();
+    el.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(el.value).then(function () {
+      alert("Copied to clipboard");
+    });
+  });
+</script>
+{% endblock %}

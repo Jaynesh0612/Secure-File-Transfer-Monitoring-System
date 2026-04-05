@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Download — Secure Transfer{% endblock %}
+{% block body %}
+<section class="hero">
+  <h2>Download</h2>
+  <p>Shared by <strong>{{ owner_name }}</strong>. File: <strong>{{ file.original_name }}</strong></p>
+</section>
+<div class="card">
+  {% if file.client_encrypted %}
+  <p class="muted">This file was uploaded with <strong>secure browser encryption</strong>. Encrypted data is fetched from the server, then unlocked on your device with your password.</p>
+  <label for="dec_pw">Encryption password</label>
+  <input id="dec_pw" type="password" autocomplete="off" />
+  <p id="dec_err" class="flash error" style="display:none;margin-top:0.75rem"></p>
+  <button type="button" class="btn btn-primary" id="dec_btn">Decrypt and download</button>
+  <script src="{{ url_for('static', filename='client_crypto.js') }}"></script>
+  <script>
+    (function () {
+      var token = {{ token | tojson }};
+      var fname = {{ file.original_name | tojson }};
+      var btn = document.getElementById("dec_btn");
+      var pwEl = document.getElementById("dec_pw");
+      var errEl = document.getElementById("dec_err");
+      var cipherUrl = {{ (url_for('download_ciphertext', token=token)) | tojson }};
+
+      btn.addEventListener("click", function () {
+        errEl.style.display = "none";
+        var p = pwEl.value || "";
+        if (p.length < 4) {
+          errEl.textContent = "Enter the password (at least 4 characters).";
+          errEl.style.display = "block";
+          return;
+        }
+        btn.disabled = true;
+        fetch(cipherUrl, { credentials: "same-origin" })
+          .then(function (r) {
+            if (!r.ok) throw new Error("Could not load file (" + r.status + ").");
+            return r.arrayBuffer();
+          })
+          .then(function (buf) {
+            return window.SFTClient.decrypt(buf, p);
+          })
+          .then(function (plain) {
+            fetch({{ (url_for('client_decrypt_ack', token=token)) | tojson }}, {
+              method: "POST",
+              credentials: "same-origin",
+            }).catch(function () {});
+            var blob = new Blob([plain]);
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = fname;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            btn.disabled = false;
+          })
+          .catch(function (e) {
+            errEl.textContent = e && e.message ? e.message : "Decryption failed (wrong password?).";
+            errEl.style.display = "block";
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+  {% elif file.is_encrypted %}
+  <p class="muted">This is an <strong>older upload</strong> (server-encrypted). Enter the password the sender gave you.</p>
+  <form method="post">
+    <label for="password">Encryption password</label>
+    <input id="password" name="password" type="password" required autocomplete="off" />
+    <button type="submit" class="btn btn-primary">Download file</button>
+  </form>
+  {% else %}
+  <p class="muted">No extra password is required for this file.</p>
+  <form method="post">
+    <input type="hidden" name="password" value="" />
+    <button type="submit" class="btn btn-primary">Download file</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

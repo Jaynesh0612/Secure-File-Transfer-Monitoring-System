@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Secure Transfer{% endblock %}
+{% block body %}
+<section class="hero">
+  <h2>Sign in</h2>
+  <p>Use the username you registered with. Downloads require a signed-in account.</p>
+</section>
+<div class="card">
+  <form method="post" autocomplete="off">
+    {% if next %}
+    <input type="hidden" name="next" value="{{ next }}" />
+    {% endif %}
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" required />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required />
+
+    <button type="submit" class="btn btn-primary">Sign in</button>
+    {% if next %}
+    <a href="{{ url_for('register', next=next) }}" class="muted" style="margin-left:1rem">Register</a>
+    {% else %}
+    <a href="{{ url_for('register') }}" class="muted" style="margin-left:1rem">Register</a>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Admin — Secure Transfer{% endblock %}
+{% block body %}
+<section class="hero">
+  <h2>Admin overview</h2>
+  <p>System-wide users, files, and transfer logs. Only accounts with admin rights see this page.</p>
+</section>
+
+<div class="stats">
+  <div class="stat">
+    <span class="stat-value">{{ stats.users }}</span>
+    <span class="stat-label">Users</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ stats.files }}</span>
+    <span class="stat-label">Files stored</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ stats.logs }}</span>
+    <span class="stat-label">Log entries</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>All users</h2>
+  {% if users %}
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Registered</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="mono">{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td>
+            {% if u.is_admin %}
+              <span class="pill warn">Admin</span>
+            {% else %}
+              <span class="pill">User</span>
+            {% endif %}
+          </td>
+          <td class="mono">{{ u.created_at[:19].replace('T', ' ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No users.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>All files</h2>
+  {% if files %}
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Filename</th>
+          <th>Owner</th>
+          <th>Encrypted</th>
+          <th>Where</th>
+          <th>Share token (prefix)</th>
+          <th>Uploaded</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+        <tr>
+          <td class="mono">{{ f.id }}</td>
+          <td>{{ f.original_name }}</td>
+          <td>{{ f.owner }}</td>
+          <td>{% if f.is_encrypted %}<span class="pill warn">Yes</span>{% else %}<span class="pill">No</span>{% endif %}</td>
+          <td>{% if f.client_encrypted %}<span class="pill warn">Secure upload</span>{% elif f.is_encrypted %}Legacy server{% else %}—{% endif %}</td>
+          <td class="mono">{{ f.share_token[:12] }}…</td>
+          <td class="mono">{{ f.created_at[:19].replace('T', ' ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No files.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Transfer log (latest 400)</h2>
+  {% if logs %}
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>When</th>
+          <th>Action</th>
+          <th>User</th>
+          <th>IP</th>
+          <th>File</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td class="mono">{{ l.id }}</td>
+          <td class="mono">{{ l.created_at[:19].replace('T', ' ') }}</td>
+          <td>{{ l.action }}</td>
+          <td>{{ l.username or '—' }}</td>
+          <td class="mono">{{ l.ip or '—' }}</td>
+          <td>{{ l.file_name or '—' }}</td>
+          <td class="mono">{{ l.detail or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No log entries.</p>
+  {% endif %}
+</div>
+{% endblock %}

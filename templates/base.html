@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Secure file transfer with browser-side encryption, sign-in protected sharing, and activity monitoring." />
+  <meta name="theme-color" content="#0c0f14" />
+  <title>{% block title %}Secure Transfer{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="Secure Transfer home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm0 2a3 3 0 013 3v3H9V7a3 3 0 013-3z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Secure Transfer</h1>
+          <span class="brand-tagline">Encrypted sharing · monitored access</span>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Main">
+        {% if g.user %}
+          <span class="user-chip" title="Signed-in user">{{ g.user.username }}{% if g.user.is_admin %} · admin{% endif %}</span>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Dashboard</a>
+          {% if g.user.is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">Admin</a>
+          {% endif %}
+          <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-ghost">Sign out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-ghost">Sign in</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <main id="main">
+    {% block body %}{% endblock %}
+    </main>
+
+    <footer class="pro-footer">
+      <div class="pro-footer-grid">
+        <div>
+          <strong class="pro-footer-title">Deployment notes</strong>
+          <p class="pro-footer-text">Use a strong random <code class="inline-code">SECRET_KEY</code>. Behind HTTPS, set <code class="inline-code">SESSION_COOKIE_SECURE=1</code>. Admin access: <code class="inline-code">BOOTSTRAP_ADMIN_USERNAME</code>.</p>
+        </div>
+        <div>
+          <strong class="pro-footer-title">Session hardening</strong>
+          <p class="pro-footer-text">Cookies are HttpOnly and SameSite=Lax. For production, add HTTPS, CSRF tokens, rate limits, and SIEM log export—not included in this coursework build.</p>
+        </div>
+      </div>
+      <p class="pro-footer-copy">Secure File Transfer Monitoring — demonstration system</p>
+    </footer>
+  </div>
+</body>
+</html>
